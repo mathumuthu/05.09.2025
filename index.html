@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Network & Data Communication</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    /* Basic Reset */
+    * { margin:0; padding:0; box-sizing:border-box; font-family: 'Roboto', sans-serif; }
+    body { transition: background 0.5s, color 0.5s; overflow-x:hidden; }
+    
+    /* Dark/Light Mode */
+    body.light { background: #fff; color: black; }
+    body.dark { background: #0b0c24; color:red; }
+
+    /* Header */
+    header {
+      position: fixed; top:0; left:0; width:100%; display:flex; justify-content:space-between; align-items:center;
+      padding: 15px 50px; background:ghostwhite; backdrop-filter: blur(10px); z-index: 1000;
+      transition: background 0.5s;
+    }
+    header.light { background: rgba(255,255,255,0.9); }
+    .logo { font-size: 24px; font-weight:700; cursor:pointer; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%{transform:scale(1);}50%{transform:scale(1.1);}100%{transform:scale(1);} }
+
+    nav a { margin:0 15px; text-decoration:none; color: inherit; font-weight:500; position: relative; }
+    nav a::after {
+      content:''; position:absolute; width:0; height:2px; left:0; bottom:-4px; background: #ffcc00;
+      transition: width 0.3s;
+    }
+    nav a:hover::after { width:100%; }
+
+    /* Dark/Light toggle */
+    .toggle { cursor:pointer; font-size:20px; }
+
+    /* Hero Section */
+    .hero {
+      height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;
+      position:relative; overflow:hidden;
+    }
+    .hero h1 { font-size:48px; margin-bottom:20px; animation: fadeInUp 2s ease forwards; opacity:0; }
+    .hero p { font-size:20px; margin-bottom:30px; animation: fadeInUp 2s 0.5s ease forwards; opacity:0; }
+    .hero button { padding:12px 30px; font-size:18px; border:none; cursor:pointer; border-radius:6px; background:#ffcc00; color:#333;
+      animation: fadeInUp 2s 1s ease forwards; opacity:0; transition: transform 0.3s; }
+    .hero button:hover { transform: scale(1.1); }
+
+    @keyframes fadeInUp {
+      0% { transform: translateY(50px); opacity:0; }
+      100% { transform: translateY(0); opacity:1; }
+    }
+
+    /* Animated network background */
+    .network-bg { position:absolute; top:0; left:0; width:100%; height:100%; z-index:-1; overflow:hidden; }
+    .network-node { position:absolute; width:10px; height:10px; background:#ffcc00; border-radius:50%; animation: moveNode 10s linear infinite; }
+    @keyframes moveNode {
+      0%{transform:translate(0,0);}100%{transform:translate(100vw,100vh);}
+    }
+
+    /* Section styles */
+    section { padding:100px 50px; }
+    section h2 { font-size:36px; margin-bottom:20px; text-align:center; align-items: center; }
+    section p { max-width:800px; margin:0 auto 40px auto; text-align:center; font-size:18px; }
+
+    /* Footer */
+    footer { text-align:center; padding:30px 50px; background: rgba(0,0,0,0.6); color:#ffcc00; }
+    footer.light { background: rgba(255,255,255,0.9); color:#333; }
+   
+
+  
+     .network-diagram {
+      margin-top: 2rem;
+      width: 250px;
+      height: 250px;
+      
+    }
+    .node {
+      fill: var(--primary);
+      animation: float 3s ease-in-out infinite;
+      
+    }
+    .packet {
+      fill: var(--accent);
+      animation: movePacket 4s linear infinite;
+      color: #ffcc00;
+    }
+    body.dark .packet {
+      fill: var(--accent-dark);
+      color: #ffcc00;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    @keyframes movePacket {
+      0% { transform: translate(20px, 100px); }
+      50% { transform: translate(100px, 50px); }
+      100% { transform: translate(180px, 100px); }
+    }
+
+
+
+/* 
+       .section { 
+      min-height: 100vh;
+      padding: 6rem 2rem 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      animation: fadeInUp 1s ease;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    h1, h2, h3 {
+      margin-bottom: 1rem;
+    }    */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.content-box {
+      max-width: 700px;
+      margin-top: 1rem;
+      background: rgba(0,0,0,0.05);
+      padding: 1rem;
+      border-radius: 10px;
+      animation: zoomIn 0.8s ease;
+      align-items: center;
+    }
+    @keyframes zoomIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    body.dark .content-box {
+      background: rgba(255,255,255,0.1);
+      align-items: center;
+    }
+    .flow-diagram {
+      margin-top: 2rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1rem;
+    }
+    .flow-step {
+      padding: 1rem 1.5rem;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 8px;
+      animation: pulse 2s infinite;
+    }
+    body.dark .flow-step {
+      background: var(--accent-dark);
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+    .points {
+      margin-top: 1.5rem;
+      text-align: left;
+      max-width: 600px;
+    }
+    .points li {
+      margin: 0.5rem 0;
+      list-style: disc;
+      animation: fadeInUp 1s ease;
+    }
+
+
+footer {
+      background: linear-gradient(135deg, #2c3e50, #4CAF50);
+      color: white;
+      padding: 50px 20px;
+      border-top-left-radius: 30px;
+      border-top-right-radius: 30px;
+      box-shadow: 0 -3px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .footer-container {
+      max-width: 1200px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 30px;
+      text-align: left;
+    }
+
+    .footer-col h3 {
+      margin-bottom: 15px;
+      font-size: 20px;
+      border-bottom: 2px solid #fff;
+      display: inline-block;
+      padding-bottom: 5px;
+    }
+
+    .footer-col p, 
+    .footer-col a {
+      font-size: 15px;
+      line-height: 1.8;
+      color: #fff;
+      text-decoration: none;
+      display: block;
+      opacity: 0.9;
+      transition: 0.3s;
+    }
+
+    .footer-col a:hover {
+      color: #000;
+      background: #fff;
+      padding-left: 5px;
+      border-radius: 5px;
+    }
+
+    .social-icons a {
+      display: inline-block;
+      margin: 0 8px;
+      font-size: 20px;
+      color: #fff;
+      transition: transform 0.3s ease;
+    }
+
+    .social-icons a:hover {
+      transform: scale(1.2) rotate(5deg);
+    }
+
+    .toggle-mode {
+      background: #fff;
+      color: #333;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 25px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 15px;
+      transition: 0.3s;
+    }
+
+    body.dark .toggle-mode {
+      background: #333;
+      color: #fff;
+    }
+
+    .toggle-mode:hover {
+      opacity: 0.8;
+    }
+
+    input[type="email"] {
+      padding: 10px;
+      width: 80%;
+      border: none;
+      border-radius: 5px;
+      margin-top: 5px;
+    }
+
+    button.subscribe-btn {
+      padding: 10px 15px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 5px;
+      background: #000;
+      color: #fff;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button.subscribe-btn:hover {
+      background: #fff;
+      color: #000;
+    }
+
+    .copyright {
+      text-align: center;
+      margin-top: 30px;
+      font-size: 14px;
+      opacity: 0.8;
+    }
+
+.contact-section {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 40px 20px;
+      gap: 40px;
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    .contact-form, .contact-info {
+      background: #fff;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      flex: 1 1 300px;
+    }
+
+    .contact-form h2, .contact-info h2 {
+      margin-top: 0;
+      color: var(--accent);
+    }
+
+    .contact-form label {
+      display: block;
+      margin: 10px 0 5px;
+      font-weight: bold;
+    }
+
+    .contact-form input, 
+    .contact-form textarea {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      box-sizing: border-box;
+    }
+
+    .contact-form button {
+      background: var(--accent);
+      color: #fff;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      width: 100%;
+      font-size: 16px;
+    }
+
+    .contact-form button:hover {
+      background: #45a049;
+    }
+
+    .contact-info p, .contact-info a {
+      margin: 8px 0;
+      font-size: 15px;
+      color: #333;
+      text-decoration: none;
+    }
+
+    .social-icons a {
+      margin-right: 10px;
+      font-size: 20px;
+      color: var(--accent);
+      text-decoration: none;
+      transition: transform 0.3s;
+    }
+
+    .social-icons a:hover {
+      transform: scale(1.2);
+    }
+
+    .toggle-mode {
+      background: #fff;
+      color: #333;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 20px;
+      cursor: pointer;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    body.dark .toggle-mode {
+      background: #333;
+      color: #fff;
+    }
+
+    .error {
+      color: red;
+      font-size: 13px;
+      margin-top: -10px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 768px) {
+      .contact-section {
+        flex-direction: column;
+      }
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</head>
+<body class="dark">
+  <header id="header">
+    <div class="logo"><img src="img2.png" width="40" height="70">Stackly</div>
+    <nav>
+      <a href="#Home">Home</a>
+      <a href="#AboutUs">About Us</a>
+      <a href="#">Protocols</a>
+      <a href="#">Topics</a>
+      <a href="#">Compound</a>
+      <a href="#">Contact</a>
+    </nav>
+    <div class="toggle" id="modeToggle">🌙</div>
+  </header>
+
+  <div class="hero" id="home">
+    <div class="network-bg">
+
+
+
+
+
+
+
+
+
+
+      <!-- Animated nodes -->
+      <div class="network-node" style="top:20%; left:15%; animation-duration:12s;"></div>
+      <div class="network-node" style="top:50%; left:15%; animation-duration:18s;"></div>
+      <div class="network-node" style="top:70%; left:25%; animation-duration:15s;"></div>
+      <div class="network-node" style="top:90%; left:40%; animation-duration:20s;"></div>
+      <div class="network-node" style="top:90%; left:60%; animation-duration:22s;"></div>
+    </div>
+    <!-- <h1>Connecting the World</h1> -->
+    <p>One Packet at a Time</p> 
+     <section id="home"> 
+    <h1>Welcome to Stackly</h1>
+    <p>Learn about <strong>Network</strong> and <strong>Data Communication</strong> with animations.</p>
+    <ul class="points">
+      <li>Interactive learning with visuals</li>
+      <li>Light & Dark theme support</li>
+      <li>Animated diagrams for clarity</li>
+      <li>Simple, responsive design</li>
+    </ul>
+</section>
+
+    <button>Learn More</button>
+    <svg class="network-diagram">
+      <circle class="node" cx="50" cy="100" r="20"></circle>
+      <circle class="node" cx="200" cy="100" r="20"></circle>
+      <circle class="packet" cx="0" cy="0" r="10"></circle>
+    </svg>
+
+    </div>
+
+
+
+
+    
+
+
+
+
+
+
+
+
+  
+  <!-- About Us Section -->
+  <section id="about">
+    <h2>About Us</h2>
+    
+    <p>We are a leading network and data communication company focused on connecting people and devices efficiently with cutting-edge technologies.</p>
+  <p>Net at Work is a North American-based IT advisory firm founded in 1996, providing comprehensive technology solutions and services, including ERP, HCM, CRM, cybersecurity, and custom application development, to help small to medium-sized businesses (SMBs) achieve digital transformation and greater efficiency</p>
+  
+</section>
+
+  <!-- Protocols Section -->
+  <section id="protocols">
+    <h2>Protocols</h2>
+    <p>TCP/IP, HTTP, FTP, DNS, SMTP and more – we handle it all with advanced networking solutions.</p>
+    <p>
+        TCP/IP:</strong> Foundation of the internet, ensures reliable communication.</li>
+        HTTP/HTTPS:</strong> Used for web communication.</li>
+        FTP:</strong> Transfers files between systems.</li>
+        SMTP:<strong>SMTP:</strong> Handles email sending.</li>
+     
+  </p>
+  </section>
+
+
+ <!-- <section id="topics">
+    <h2>Data Communication</h2>
+    <div class="content-box">
+      <p>Data communication is the exchange of data between devices through a medium. It involves sender, receiver, message, medium, and protocols.</p>
+      <p>Data communication is the process of exchanging information (data) between two or more devices over a transmission medium, like a cable or wireless connection, using a defined set of rules or protocols. </p>
+      <div class="flow-diagram">
+        <div class="flow-step">Sender</div>
+        <div class="flow-step">Message</div>
+        <div class="flow-step">Medium</div>
+        <div class="flow-step">Receiver</div>
+      </div>
+    </div>
+  </section>  -->
+
+
+
+
+
+
+
+  <!-- Topics Section -->
+  <section id="topics">
+    <h2>compound</h2>
+     <p>Visualizing the interaction between servers, routers, switches, and clients with animated network flows.</p>
+    <p>Explore various network topics: routing, switching, cloud networking, cybersecurity, and more.</p>
+     
+      
+      <p>The device that sends the data (e.g., computer, phone).</p>
+      
+      <p>The actual information being transmitted (text, audio, video).</p>
+      
+      <p>The path used to carry data (cables, wireless signals).</p>
+      
+      <p>The device that receives the data.</p>
+      <p>The set of rules that govern data communication (e.g., TCP/IP).</p>
+    </div>
+
+  </section>
+
+  <!-- Compound Section -->
+  <section id="compound">
+    <h2>Toppics</h2>
+    <p>Data communication is the exchange of data between devices through a medium. It involves sender, receiver, message, medium, and protocols.</p>
+      <p>Data communication is the process of exchanging information (data) between two or more devices over a transmission medium, like a cable or wireless connection, using a defined set of rules or protocols. </p>
+    <p>Visualizing the interaction between servers, routers, switches, and clients with animated network flows.</p>
+  </section>
+
+  <!-- Contact Section -->
+   <div class="contact-section">
+
+    <!-- Contact Form -->
+    <div class="contact-form">
+    <!-- <section> <h1>contact us</h1></section>  -->
+      <h2>Send Us a Message</h2>
+      <form id="contactForm">
+        <label for="name">Name</label>
+        <input type="text" id="name" placeholder="Your Name">
+        <div class="error" id="nameError"></div>
+
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="Your Email">
+        <div class="error" id="emailError"></div>
+
+        <label for="message">Message</label>
+        <textarea id="message" rows="5" placeholder="Your Message"></textarea>
+        <div class="error" id="messageError"></div>
+
+        <button type="submit">Send Message</button>
+      </form>
+    </div>
+ <!-- Footer Section -->
+  <footer>
+    <div class="footer-container">
+      
+      <!-- About -->
+      <div class="footer-col">
+        <h3>About Us</h3>
+        <p>We specialize in Network & Data Communication solutions. 
+        Our mission is to connect people, devices, and information 
+        seamlessly with reliable and secure technology.</p>
+      </div>
+
+      <!-- Quick Links -->
+      <div class="footer-col">
+        <h3>Quick Links</h3>
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#services">protocols</a>
+        <a href="#projects">Topics</a>
+        <a href="#contact">compound</a>
+      </div>
+
+      <!-- Contact Info -->
+      <div class="footer-col">
+        <h3>Contact Us</h3>
+        <p>📍 123 Tech Street, Chennai, India</p>
+        <p>📞 +91 98765 43210</p>
+        <p>✉️ support@networkdata.com</p>
+        <div class="social-icons">
+          <a href="https://facebook.com" target="_blank">📘</a>
+          <a href="https://twitter.com" target="_blank">🐦</a>
+          <a href="https://instagram.com" target="_blank">📸</a>
+          <a href="https://linkedin.com" target="_blank">💼</a>
+        </div>
+      </div>
+
+      <!-- Newsletter -->
+      <div class="footer-col">
+        <h3>Newsletter</h3>
+        <p>Subscribe to our newsletter for updates.</p>
+        <input type="email" id="emailInput" placeholder="Enter your email">
+        <button class="subscribe-btn" onclick="subscribe()">Subscribe</button>
+        <br>
+        <!-- <button class="toggle-mode" id="toggleBtn" onclick="toggleMode()">🌙 Dark Mode</button> -->
+      </div>
+    </div>
+
+    <p class="copyright">© 2025 Network & Data Communication | All Rights Reserved</p>
+  </footer>
+
+
+  <script>
+    // Dark/Light mode toggle
+    const toggle = document.getElementById('modeToggle');
+    toggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      document.body.classList.toggle('light');
+      toggle.textContent = document.body.classList.contains('dark') ? '🌙' : '☀️';
+    });
+
+    // Smooth scroll
+    document.querySelectorAll('nav a').forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        document.querySelector(link.getAttribute('href')).scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+
+
+    // // Dark / Light Mode Toggle
+    // function toggleMode() {
+    //   document.body.classList.toggle("dark");
+    //   let btn = document.getElementById("toggleBtn");
+    //   if (document.body.classList.contains("dark")) {
+    //     btn.textContent = "☀️ Light Mode";
+    //   } else {
+    //     btn.textContent = "🌙 Dark Mode";
+    //   }
+    // }
+
+    // Newsletter Subscription (simple demo)
+    function subscribe() {
+      let email = document.getElementById("emailInput").value;
+      if (email === "") {
+        alert("⚠️ Please enter your email address.");
+      } else if (!email.includes("@")) {
+        alert("❌ Invalid email address.");
+      } else {
+        alert("✅ Thank you for subscribing, " + email + "!");
+        document.getElementById("emailInput").value = "";
+      }
+    }
+
+
+// Form Validation
+    const form = document.getElementById("contactForm");
+    form.addEventListener("submit", function(event){
+      event.preventDefault();
+
+      // Clear errors
+      document.getElementById("nameError").textContent = "";
+      document.getElementById("emailError").textContent = "";
+      document.getElementById("messageError").textContent = "";
+
+      let valid = true;
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const message = document.getElementById("message").value.trim();
+
+      if(name === "") {
+        document.getElementById("nameError").textContent = "Please enter your name";
+        valid = false;
+      }
+
+      if(email === "") {
+        document.getElementById("emailError").textContent = "Please enter your email";
+        valid = false;
+      } else if(!email.includes("@")) {
+        document.getElementById("emailError").textContent = "Enter a valid email";
+        valid = false;
+      }
+
+      if(message === "") {
+        document.getElementById("messageError").textContent = "Please enter your message";
+        valid = false;
+      }
+
+      if(valid) {
+        alert("✅ Thank you for your message, " + name + "!");
+        form.reset();
+      }
+    });
+  
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+  
